@@ -45,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--runs", required=True); ap.add_argument("--splits", required=True)
     ap.add_argument("--img_dir", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*", default=None, help="nomes de execucoes (padrao: todas)")
+    ap.add_argument("--parts", nargs="+", default=["val", "test"], help="particoes do splits.csv a inferir")
     ap.add_argument("--bs", type=int, default=256); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--radimagenet_weights", default=None, help="ResNet50.pt do RadImageNet (regime congelado)")
     ap.add_argument("--limit", type=int, default=0, help="teste de codigo com poucas imagens; NUNCA reportar")
@@ -61,10 +62,13 @@ def main(argv=None):
         nome = os.path.basename(run_dir)
         if not os.path.isdir(run_dir) or (a.only and nome not in a.only):
             continue
-        odir = os.path.join(a.out, nome); os.makedirs(odir, exist_ok=True)
-        shutil.copy(os.path.join(run_dir, "run.json"), os.path.join(odir, "run.json"))
         tem_ft = os.path.exists(os.path.join(run_dir, "weights.pt"))
         tem_head = os.path.exists(os.path.join(run_dir, "head.pt"))
+        if not (tem_ft or tem_head) and a.parts != ["val", "test"]:
+            print("ignorado (sem pesos):", nome, flush=True)  # o preds.npz salvo vale so para a particao original
+            continue
+        odir = os.path.join(a.out, nome); os.makedirs(odir, exist_ok=True)
+        shutil.copy(os.path.join(run_dir, "run.json"), os.path.join(odir, "run.json"))
         if not (tem_ft or tem_head):
             shutil.copy(os.path.join(run_dir, "preds.npz"), os.path.join(odir, "preds.npz"))
             print("copiado (sem pesos):", nome, flush=True)
@@ -75,7 +79,7 @@ def main(argv=None):
         net, mean, std, cab = carregar(run_dir, args, device)
         tf = build_transform("none", False, int(args["res"]), mean, std)
         saida = {}
-        for s in ("val", "test"):
+        for s in a.parts:
             part = df[df.split == s]
             if a.limit:
                 part = part.head(a.limit)
