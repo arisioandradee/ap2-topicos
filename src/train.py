@@ -86,7 +86,8 @@ def predict(model, loader, device, tta=False, feats=False):
                 o = model(x)
                 if tta:
                     o = (o + model(torch.flip(x, dims=[3]))) / 2
-        out.append(o.float().cpu())
+        # clone: em CPU o embedding do ViT e uma fatia que reteria o tensor com todos os tokens
+        out.append(o.float().cpu().clone())
     return torch.cat(out).numpy()
 
 
