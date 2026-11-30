@@ -32,6 +32,11 @@ Tabelas completas em [`results/tables/`](results/tables) e resumo em [`figures/t
 
 ![ResNet50 com ajuste fino e DINO congelado](figures/fig_xai_comparacao.png)
 
+## Aumento de dados
+Exemplos do treino com a política principal (usada em todos os ajustes finos) e com a alternativa (TrivialAugment). A grade é gerada por `src/grade_aumentos.py` ([notebook](notebooks/grade_aumentos.ipynb)).
+
+![Exemplos aumentados](figures/grade_aumentos.png)
+
 ## Protocolo
 - **Dados:** todo o `stage_2_train` (752.803 imagens, 1 corrompida excluída). Cada DICOM é convertido para JPEG 192×192 com três janelas de HU nos canais: cérebro (40/80), subdural (80/200) e osso (600/2800).
 - **Partição fixa por paciente** (70/15/15, semente 2026), com verificação de que nenhum paciente aparece em dois conjuntos. Treino: 527.215 imagens de 13.247 pacientes. Validação: 112.594 de 2.835. Teste: 112.993 de 2.856.
@@ -55,6 +60,7 @@ Tabelas completas em [`results/tables/`](results/tables) e resumo em [`figures/t
 | `src/infer.py` | predições a partir dos pesos, sem retreinar |
 | `src/stats.py`, `src/make_report.py` | métricas, intervalos, testes pareados e análise estratificada |
 | `src/xai.py`, `src/run_xai.py` | Grad-CAM, oclusão, deleção e inserção, teste de sanidade |
+| `src/grade_aumentos.py` | grade visual de exemplos aumentados |
 | `src/figuras.py` | figura e tabelas resumidas |
 | `notebooks/reproduzir_resultados.ipynb` | **reprodução das tabelas e figuras a partir dos pesos** |
 | `results/`, `figures/` | tabelas e figuras geradas |
