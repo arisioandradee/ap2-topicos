@@ -3,6 +3,7 @@
   {"label": "CNN: congelado vs ajuste fino", "a": "resnet50_finetune_cosine_aug-main_r160", "b": "resnet50_linear_aug-none_r160"},
   {"label": "DINO ViT-S/16: congelado vs ajuste fino", "a": "dino_vits16_finetune_cosine_aug-main_r160", "b": "dino_vits16_linear_aug-none_r160"},
   {"label": "DINOv2: congelado vs ajuste fino", "a": "dinov2_small_finetune_cosine_aug-main_r154", "b": "dinov2_small_linear_aug-none_r154"},
+  {"label": "RadImageNet: congelado vs ajuste fino", "a": "radimagenet_resnet50_finetune_cosine_aug-main_r160", "b": "radimagenet_resnet50_linear_aug-none_r160"},
   {"label": "Congelado: auto-supervisionado (DINO) vs supervisionado (ViT)", "a": "dino_vits16_linear_aug-none_r160", "b": "vit_small_sup_linear_aug-none_r160"},
   {"label": "Ajuste fino: ViT supervisionado vs ResNet50 (CNN vs ViT)", "a": "vit_small_sup_finetune_cosine_aug-main_r160", "b": "resnet50_finetune_cosine_aug-main_r160"},
   {"label": "Ajuste fino: ViT supervisionado vs DINO", "a": "vit_small_sup_finetune_cosine_aug-main_r160", "b": "dino_vits16_finetune_cosine_aug-main_r160"},

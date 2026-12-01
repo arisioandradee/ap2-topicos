@@ -10,6 +10,7 @@ Sistemas de Informação, Centro Universitário Católica de Quixadá (UniCatól
 Modelos pré-treinados (CNN, ViT, DINO, DINOv2 e um modelo radiológico) superam o baseline clássico do TP1 (HOG + Random Forest)? Quais escolhas de pré-treino, ajuste fino e aumento de dados explicam o ganho, e as regiões usadas pelos modelos são plausíveis?
 
 ## Resultados principais
+### Teste interno
 AUC-ROC de "qualquer hemorragia" no teste (112.993 imagens de 2.856 pacientes), média de 3 sementes. O IC de 95% vem de bootstrap em nível de paciente.
 
 | Modelo | Congelado | Ajuste fino [IC 95%] |
@@ -24,6 +25,7 @@ AUC-ROC de "qualquer hemorragia" no teste (112.993 imagens de 2.856 pacientes), 
 Baselines do TP1 retreinados no treino completo: HOG + Random Forest 0,856 [0,848; 0,864] e classificador trivial 0,500.
 
 - No ajuste fino, o ViT-S/16 empata com o ResNet50 e com o DINO nos testes pareados.
+- Em todos os testes pareados de congelado contra ajuste fino, o ajuste fino é superior; no RadImageNet o ganho é de 0,141 [0,135; 0,148].
 - Ablações com o ViT-S/16: taxa constante 0,960; descongelamento gradual 0,962; LLRD 0,952; sem aumento 0,960; TrivialAugment 0,963.
 
 Tabelas completas em [`results/tables/`](results/tables) e resumo em [`figures/tabelas.md`](figures/tabelas.md).
@@ -31,6 +33,32 @@ Tabelas completas em [`results/tables/`](results/tables) e resumo em [`figures/t
 ![Grad-CAM e oclusão no ViT-S/16](figures/fig_xai.png)
 
 ![ResNet50 com ajuste fino e DINO congelado](figures/fig_xai_comparacao.png)
+
+## Teste oficial (submissão tardia)
+Pontuação **privada** no teste oficial da competição (`stage_2_test`, 121.232 imagens, sem rótulos públicos). A métrica é a log-loss ponderada do desafio, em que **menor é melhor**. Cada linha usa a semente 0.
+
+| Modelo | Congelado | Ajuste fino |
+|---|---|---|
+| DINO ViT-S/16 | 0,2238 | **0,0930** |
+| ViT-S/16 supervisionado | 0,2290 | 0,0945 |
+| DINOv2-S/14 | 0,2374 | 0,0957 |
+| ResNet50 | 0,2481 | 0,0964 |
+| RadImageNet ResNet50 | 0,2606 | 0,1128 |
+| ConvNeXt-T | 0,2298 | não treinado |
+
+Baselines do TP1: HOG + Random Forest 0,2065 e trivial 0,2278.
+
+- **Ensemble de sementes, avaliado como fator separado:** a média das probabilidades das 3 sementes do ViT-S/16 marca 0,0923, contra 0,0945 da semente 0.
+- **Ablações com o ViT-S/16** (base 0,0945): TrivialAugment 0,0966; descongelamento gradual 0,0985; sem aumento 0,0994; taxa constante 0,1007; LLRD 0,1105.
+- Nessa métrica, nenhum extrator congelado supera o HOG + Random Forest, e só o DINO supera o trivial, embora todos exceto o RadImageNet tenham AUC maior que a do HOG no teste interno.
+- Cada nota vem de uma única semente, sem intervalo de confiança. Diferenças pequenas entre linhas não permitem ordenar os modelos.
+
+Arquivos em [`results/submissao_tardia/`](results/submissao_tardia):
+- [`pontuacoes.csv`](results/submissao_tardia/pontuacoes.csv): notas privada e pública dos 19 envios;
+- [`tabela.csv`](results/submissao_tardia/tabela.csv): nota privada ao lado das métricas complementares na validação;
+- comprovante da página de envios: [parte 1](results/submissao_tardia/comprovante_1.jpg) e [parte 2](results/submissao_tardia/comprovante_2.jpg) (as capturas se sobrepõem e juntas mostram os 19 envios).
+
+Nas métricas da validação, AUC-ROC, AUC-PR e log-loss não usam limiar. Para acurácia balanceada e F1, os pacientes da validação são divididos em duas metades: o limiar é escolhido em uma e medido na outra, nos dois sentidos. Como a validação também serviu para escolher época e hiperparâmetros, esses números são otimistas. Na validação, a AUC dos ajustes finos vai de 0,950 a 0,963.
 
 ## Aumento de dados
 Exemplos do treino com a política principal (usada em todos os ajustes finos) e com a alternativa (TrivialAugment). A grade é gerada por `src/grade_aumentos.py` ([notebook](notebooks/grade_aumentos.ipynb)).
@@ -41,7 +69,7 @@ Exemplos do treino com a política principal (usada em todos os ajustes finos) e
 - **Dados:** todo o `stage_2_train` (752.803 imagens, 1 corrompida excluída). Cada DICOM é convertido para JPEG 192×192 com três janelas de HU nos canais: cérebro (40/80), subdural (80/200) e osso (600/2800).
 - **Partição fixa por paciente** (70/15/15, semente 2026), com verificação de que nenhum paciente aparece em dois conjuntos. Treino: 527.215 imagens de 13.247 pacientes. Validação: 112.594 de 2.835. Teste: 112.993 de 2.856.
 - Época, hiperparâmetros e limiar são escolhidos **somente na validação**.
-- O teste é a partição retida por paciente. Não foi feita submissão no teste oficial da competição.
+- O teste interno é a partição retida por paciente, com intervalos e testes pareados. O teste oficial foi avaliado por submissão tardia (seção acima).
 - Mesmo orçamento para todos os ajustes finos: 3 épocas de meia passada pelo treino, resolução 160 (154 no DINOv2), lote 128 e 3 sementes.
 - Estatística: IC por bootstrap por paciente na semente de AUC mediana; comparações com bootstrap pareado e DeLong sobre a média das probabilidades das sementes.
 - Os casos de explicabilidade foram fixados antes da geração dos mapas: [critério](docs/xai_selection_criterion.md) e [lista](configs/xai_cases.json).
@@ -61,6 +89,9 @@ Exemplos do treino com a política principal (usada em todos os ajustes finos) e
 | `src/stats.py`, `src/make_report.py` | métricas, intervalos, testes pareados e análise estratificada |
 | `src/xai.py`, `src/run_xai.py` | Grad-CAM, oclusão, deleção e inserção, teste de sanidade |
 | `src/grade_aumentos.py` | grade visual de exemplos aumentados |
+| `src/submissao.py` | arquivos de submissão para o teste oficial |
+| `src/metricas_validacao.py` | métricas complementares na validação |
+| `notebooks/submissao_*.ipynb` | conversão do teste oficial, predições e baseline do TP1 para a submissão |
 | `src/figuras.py` | figura e tabelas resumidas |
 | `notebooks/reproduzir_resultados.ipynb` | **reprodução das tabelas e figuras a partir dos pesos** |
 | `results/`, `figures/` | tabelas e figuras geradas |
@@ -106,6 +137,15 @@ python -m src.infer --runs <pesos> --splits <splits.csv> --img_dir <ich192> --ra
 python -m src.make_report --splits <splits.csv> --runs runs --out results/tables
 python -m src.run_xai explain --cases configs/xai_cases.json --search <pesos> --img_dir <ich192> --out xai_out
 python -m src.figuras --tables results/tables --xai_tables xai_out --xai_figs xai_out --out figures
+```
+
+## Submissão tardia
+1. [`submissao_1_converter_teste.ipynb`](notebooks/submissao_1_converter_teste.ipynb) converte o `stage_2_test` com o mesmo pré-processamento do treino.
+2. As predições a partir dos pesos publicados foram geradas em CPU, em cinco sessões: `submissao_2a`, `2b1`, `2b2`, `2c1` e `2c2_predicoes_cpu.ipynb`. O [`submissao_2_predicoes.ipynb`](notebooks/submissao_2_predicoes.ipynb) é a versão em uma única sessão com GPU, que não foi usada nas notas reportadas.
+3. [`submissao_3_hog_rf.ipynb`](notebooks/submissao_3_hog_rf.ipynb) retreina o HOG + Random Forest, cujo modelo não havia sido salvo. A AUC de validação do retreino foi igual à original (0,861903).
+
+```bash
+python -m src.metricas_validacao --splits <splits.csv> --runs runs --pontuacoes results/submissao_tardia/pontuacoes.csv --out results/submissao_tardia/tabela.csv
 ```
 
 ## Pesos treinados

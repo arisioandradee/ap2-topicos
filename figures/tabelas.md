@@ -29,6 +29,7 @@
 | CNN: congelado vs ajuste fino | 0.0875 | 0.0818 | 0.0933 | 0.001 | 0.0 | diferenca significativa |
 | DINO ViT-S/16: congelado vs ajuste fino | 0.0585 | 0.0544 | 0.0628 | 0.001 | 0.0 | diferenca significativa |
 | DINOv2: congelado vs ajuste fino | 0.0712 | 0.0663 | 0.0761 | 0.001 | 0.0 | diferenca significativa |
+| RadImageNet: congelado vs ajuste fino | 0.1413 | 0.1354 | 0.1477 | 0.001 | 0.0 | diferenca significativa |
 | Congelado: auto-supervisionado (DINO) vs supervisionado (ViT) | 0.0219 | 0.0183 | 0.0259 | 0.001 | 0.0 | diferenca significativa |
 | Ajuste fino: ViT supervisionado vs ResNet50 (CNN vs ViT) | 0.0003 | -0.001 | 0.0015 | 0.66 | 0.5157 | dentro do ruido |
 | Ajuste fino: ViT supervisionado vs DINO | 0.0001 | -0.0007 | 0.0009 | 0.83 | 0.8445 | dentro do ruido |
