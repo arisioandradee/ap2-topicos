@@ -1,0 +1,7 @@
+A,B,dif_logloss,ic_lo,ic_hi,p_bootstrap_pareado
+convnext_tiny_linear_aug-none_r160,baseline_hog_rf,-0.04391,-0.04686,-0.04081,0.00100
+dino_vits16_linear_aug-none_r160,baseline_hog_rf,-0.05761,-0.06101,-0.05417,0.00100
+dinov2_small_linear_aug-none_r154,baseline_hog_rf,-0.04709,-0.05016,-0.04386,0.00100
+radimagenet_resnet50_linear_aug-none_r160,baseline_hog_rf,-0.00378,-0.00551,-0.00202,0.00100
+resnet50_linear_aug-none_r160,baseline_hog_rf,-0.03679,-0.03965,-0.03395,0.00100
+vit_small_sup_linear_aug-none_r160,baseline_hog_rf,-0.04568,-0.04883,-0.04247,0.00100

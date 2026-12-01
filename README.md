@@ -60,6 +60,30 @@ Arquivos em [`results/submissao_tardia/`](results/submissao_tardia):
 
 Nas métricas da validação, AUC-ROC, AUC-PR e log-loss não usam limiar. Para acurácia balanceada e F1, os pacientes da validação são divididos em duas metades: o limiar é escolhido em uma e medido na outra, nos dois sentidos. Como a validação também serviu para escolher época e hiperparâmetros, esses números são otimistas. Na validação, a AUC dos ajustes finos vai de 0,950 a 0,963.
 
+## Calibração (análise posterior às notas)
+No teste oficial, os extratores congelados ficaram com log-loss pior que a do HOG + Random Forest. Para testar se a causa é a calibração, as probabilidades foram recalibradas com um ajuste feito **somente na validação** e medido no teste interno. Os dois métodos ([Guo et al., 2017](https://proceedings.mlr.press/v70/guo17a.html)) foram definidos no código antes de calcular os resultados: Platt por saída (principal) e temperatura única (comparação). Média de 3 sementes; menor é melhor.
+
+| Modelo (extrator congelado) | Original | Platt | Temperatura | Platt − HOG calibrado [IC 95%] |
+|---|---|---|---|---|
+| DINO ViT-S/16 | 0,2099 | 0,1413 | 0,1474 | −0,0576 [−0,0610; −0,0542] |
+| DINOv2-S/14 | 0,2210 | 0,1518 | 0,1586 | −0,0471 [−0,0502; −0,0439] |
+| ViT-S/16 supervisionado | 0,2209 | 0,1533 | 0,1600 | −0,0457 [−0,0488; −0,0425] |
+| ConvNeXt-T | 0,2251 | 0,1552 | 0,1621 | −0,0439 [−0,0469; −0,0408] |
+| ResNet50 | 0,2304 | 0,1625 | 0,1700 | −0,0368 [−0,0397; −0,0340] |
+| RadImageNet ResNet50 | 0,2603 | 0,1966 | 0,2041 | −0,0038 [−0,0055; −0,0020] |
+
+- O HOG + Random Forest vai de 0,2016 para 0,1996 com Platt. Nos ajustes finos, a log-loss muda no máximo 0,002.
+- As cabeças lineares sem calibração previam em média de 13% a 14% para hemorragia epidural, cuja prevalência é de 0,5%.
+- A AUC não muda, porque as transformações são crescentes.
+- A diferença pareada usa bootstrap por paciente sobre a média das probabilidades das sementes.
+- A conclusão vale para o teste interno. Não foram enviadas predições calibradas ao teste oficial, e as notas da seção anterior são das probabilidades originais.
+- A causa da má calibração (possivelmente a cabeça linear não ter convergido em 20 épocas) não foi testada.
+
+```bash
+python -m src.calibracao --splits <splits.csv> --runs runs --out results/tables
+```
+Resultados em [`calibracao.csv`](results/tables/calibracao.csv) e [`calibracao_pareada.csv`](results/tables/calibracao_pareada.csv).
+
 ## Aumento de dados
 Exemplos do treino com a política principal (usada em todos os ajustes finos) e com a alternativa (TrivialAugment). A grade é gerada por `src/grade_aumentos.py` ([notebook](notebooks/grade_aumentos.ipynb)).
 
@@ -91,6 +115,7 @@ Exemplos do treino com a política principal (usada em todos os ajustes finos) e
 | `src/grade_aumentos.py` | grade visual de exemplos aumentados |
 | `src/submissao.py` | arquivos de submissão para o teste oficial |
 | `src/metricas_validacao.py` | métricas complementares na validação |
+| `src/calibracao.py` | calibração ajustada na validação e medida no teste interno |
 | `notebooks/submissao_*.ipynb` | conversão do teste oficial, predições e baseline do TP1 para a submissão |
 | `src/figuras.py` | figura e tabelas resumidas |
 | `notebooks/reproduzir_resultados.ipynb` | **reprodução das tabelas e figuras a partir dos pesos** |
