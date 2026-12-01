@@ -35,7 +35,7 @@ Tabelas completas em [`results/tables/`](results/tables) e resumo em [`figures/t
 ![ResNet50 com ajuste fino e DINO congelado](figures/fig_xai_comparacao.png)
 
 ## Teste oficial (submissão tardia)
-Pontuação **privada** no teste oficial da competição (`stage_2_test`, 121.232 imagens, sem rótulos públicos). A métrica é a log-loss ponderada do desafio, em que **menor é melhor**. Cada linha usa a semente 0.
+Pontuação **privada** no teste oficial da competição (`stage_2_test`: 121.232 imagens, 3.518 exames, 3.518 pacientes, sem rótulos públicos). Nenhum paciente, exame ou imagem do teste oficial aparece no `stage_2_train` ([notebook](notebooks/contagens_teste_oficial.ipynb)). A métrica é a log-loss ponderada do desafio, em que **menor é melhor**. Cada linha usa a semente 0.
 
 | Modelo | Congelado | Ajuste fino |
 |---|---|---|
